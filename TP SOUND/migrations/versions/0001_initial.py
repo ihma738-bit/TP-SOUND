@@ -1,0 +1,17 @@
+﻿"""initial TP SOUND schema"""
+from alembic import op
+import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
+revision = "0001_initial"
+down_revision = None
+def upgrade():
+    op.create_table("users", sa.Column("telegram_id", sa.Integer(), primary_key=True), sa.Column("username", sa.String(64)), sa.Column("fio", sa.String(160)), sa.Column("gender", sa.String(8)), sa.Column("birth_date", sa.Date()), sa.Column("phone", sa.String(32)), sa.Column("phone_verified", sa.Boolean(), server_default=sa.false(), nullable=False), sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()), sa.Column("last_seen_at", sa.DateTime(timezone=True), server_default=sa.func.now()))
+    op.create_table("sponsor_channels", sa.Column("id", sa.Integer(), primary_key=True), sa.Column("chat_id", sa.String(128), unique=True, nullable=False), sa.Column("title", sa.String(160), nullable=False), sa.Column("invite_url", sa.String(512)), sa.Column("is_active", sa.Boolean(), server_default=sa.true(), nullable=False))
+    op.create_table("tracks", sa.Column("id", sa.Integer(), primary_key=True), sa.Column("title", sa.String(200), nullable=False), sa.Column("artist", sa.String(200), nullable=False), sa.Column("genre", sa.String(80)), sa.Column("duration_seconds", sa.Integer(), server_default="0", nullable=False), sa.Column("audio_path", sa.String(512), nullable=False), sa.Column("cover_path", sa.String(512)), sa.Column("lyrics_lrc", sa.Text()), sa.Column("play_count", sa.Integer(), server_default="0", nullable=False), sa.Column("is_published", sa.Boolean(), server_default=sa.true(), nullable=False))
+    op.create_table("favorites", sa.Column("user_id", sa.Integer(), sa.ForeignKey("users.telegram_id", ondelete="CASCADE"), primary_key=True), sa.Column("track_id", sa.Integer(), sa.ForeignKey("tracks.id", ondelete="CASCADE"), primary_key=True), sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()))
+    op.create_table("listening_events", sa.Column("id", sa.Integer(), primary_key=True), sa.Column("user_id", sa.Integer(), sa.ForeignKey("users.telegram_id", ondelete="CASCADE"), nullable=False), sa.Column("track_id", sa.Integer(), sa.ForeignKey("tracks.id", ondelete="CASCADE"), nullable=False), sa.Column("seconds_played", sa.Integer(), server_default="0", nullable=False), sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()))
+    op.create_table("ads", sa.Column("id", sa.Integer(), primary_key=True), sa.Column("title", sa.String(200), nullable=False), sa.Column("image_url", sa.String(512)), sa.Column("target_url", sa.String(512), nullable=False), sa.Column("is_active", sa.Boolean(), server_default=sa.true(), nullable=False), sa.Column("views", sa.Integer(), server_default="0", nullable=False), sa.Column("clicks", sa.Integer(), server_default="0", nullable=False))
+    op.create_table("broadcasts", sa.Column("id", sa.Integer(), primary_key=True), sa.Column("text", sa.Text(), nullable=False), sa.Column("segment", sa.String(32), server_default="all", nullable=False), sa.Column("status", sa.String(16), server_default="queued", nullable=False), sa.Column("sent", sa.Integer(), server_default="0", nullable=False), sa.Column("failed", sa.Integer(), server_default="0", nullable=False), sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()))
+def downgrade():
+    for name in ("broadcasts", "ads", "listening_events", "favorites", "tracks", "sponsor_channels", "users"): op.drop_table(name)
+

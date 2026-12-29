@@ -1,0 +1,192 @@
+2026-12-28 22:24:59,602 | WARNING | app.webapp_server | Mini App HTTP server ishga tushmadi (port 8080): [Errno 10048] error while attempting to bind on address ('0.0.0.0', 8080): обычно разрешается только одно использование адреса сокета (протокол/сетевой адрес/порт)
+2026-12-28 22:25:03,189 | INFO | tech_music | Bot tasdiqlandi: @tp_sound_bot (TP SOUND)
+2026-12-28 22:25:03,653 | INFO | tech_music | TECH Music bot ishga tushdi (bir vaqtda maksimal 4 yuklash)
+2026-12-28 22:25:03,653 | INFO | aiogram.dispatcher | Start polling
+2026-12-28 22:25:03,768 | INFO | aiogram.dispatcher | Run polling for bot @tp_sound_bot id=9296769542 - 'TP SOUND'
+2026-12-28 22:25:13,377 | INFO | aiogram.event | Update id=41623274 is handled. Duration 1000 ms by bot id=9296769542
+2026-12-28 22:25:30,685 | INFO | aiogram.event | Update id=41623275 is handled. Duration 453 ms by bot id=9296769542
+2026-12-28 22:25:42,586 | INFO | aiogram.event | Update id=41623276 is handled. Duration 485 ms by bot id=9296769542
+2026-12-28 22:27:36,120 | ERROR | tech_music | Update xatoligi: OperationalError('no such table: users')
+Traceback (most recent call last):
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\middlewares\error.py", line 27, in __call__
+    return await handler(event, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\middlewares\user_context.py", line 58, in __call__
+    return await handler(event, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\fsm\middleware.py", line 43, in __call__
+    return await handler(event, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\event\telegram.py", line 126, in trigger
+    return await wrapped_inner(event, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\event\handler.py", line 71, in call
+    return await wrapped()
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\dispatcher.py", line 283, in _listen_update
+    return await self.propagate_event(update_type=update_type, event=event, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\router.py", line 161, in propagate_event
+    return await observer.wrap_outer_middleware(_wrapped, event=event, data=kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "c:\Users\Acer\TP SOUND\app\middlewares.py", line 189, in __call__
+    return await handler(event, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "c:\Users\Acer\TP SOUND\app\middlewares.py", line 108, in __call__
+    await db.upsert_user(user.id, user.username, user.full_name)
+  File "c:\Users\Acer\TP SOUND\app\database.py", line 93, in upsert_user
+    await db.execute(
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiosqlite\core.py", line 223, in execute
+    cursor = await self._execute(self._conn.execute, sql, parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiosqlite\core.py", line 160, in _execute
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiosqlite\core.py", line 63, in _connection_worker_thread
+    result = function()
+             ^^^^^^^^^^
+sqlite3.OperationalError: no such table: users
+2026-12-28 22:27:36,199 | INFO | aiogram.event | Update id=41623277 is not handled. Duration 94 ms by bot id=9296769542
+2026-12-28 22:27:36,200 | ERROR | aiogram.event | Cause exception while process update id=41623277 by bot id=9296769542
+AttributeError: 'ErrorEvent' object has no attribute 'event'
+Traceback (most recent call last):
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\middlewares\error.py", line 27, in __call__
+    return await handler(event, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\middlewares\user_context.py", line 58, in __call__
+    return await handler(event, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\fsm\middleware.py", line 43, in __call__
+    return await handler(event, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\event\telegram.py", line 126, in trigger
+    return await wrapped_inner(event, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\event\handler.py", line 71, in call
+    return await wrapped()
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\dispatcher.py", line 283, in _listen_update
+    return await self.propagate_event(update_type=update_type, event=event, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\router.py", line 161, in propagate_event
+    return await observer.wrap_outer_middleware(_wrapped, event=event, data=kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "c:\Users\Acer\TP SOUND\app\middlewares.py", line 189, in __call__
+    return await handler(event, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "c:\Users\Acer\TP SOUND\app\middlewares.py", line 108, in __call__
+    await db.upsert_user(user.id, user.username, user.full_name)
+  File "c:\Users\Acer\TP SOUND\app\database.py", line 93, in upsert_user
+    await db.execute(
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiosqlite\core.py", line 223, in execute
+    cursor = await self._execute(self._conn.execute, sql, parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiosqlite\core.py", line 160, in _execute
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiosqlite\core.py", line 63, in _connection_worker_thread
+    result = function()
+             ^^^^^^^^^^
+sqlite3.OperationalError: no such table: users
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\dispatcher.py", line 320, in _process_update
+    response = await self.feed_update(bot, update, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\dispatcher.py", line 164, in feed_update
+    response = await self.update.wrap_outer_middleware(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\middlewares\error.py", line 31, in __call__
+    response = await self.router.propagate_event(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\router.py", line 161, in propagate_event
+    return await observer.wrap_outer_middleware(_wrapped, event=event, data=kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\router.py", line 153, in _wrapped
+    return await self._propagate_event(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\router.py", line 181, in _propagate_event
+    response = await observer.trigger(event, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\event\telegram.py", line 126, in trigger
+    return await wrapped_inner(event, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\aiogram\dispatcher\event\handler.py", line 71, in call
+    return await wrapped()
+           ^^^^^^^^^^^^^^^
+  File "c:\Users\Acer\TP SOUND\run.py", line 79, in on_error
+    update = event.event
+             ^^^^^^^^^^^
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python312\Lib\site-packages\pydantic\main.py", line 1026, in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+AttributeError: 'ErrorEvent' object has no attribute 'event'
+2026-12-28 22:28:34,532 | WARNING | app.webapp_server | Mini App HTTP server ishga tushmadi (port 8080): [Errno 10048] error while attempting to bind on address ('0.0.0.0', 8080): обычно разрешается только одно использование адреса сокета (протокол/сетевой адрес/порт)
+2026-12-28 22:28:35,553 | INFO | tp_sound | Bot tasdiqlandi: @tp_sound_bot (TP SOUND)
+2026-12-28 22:28:35,957 | INFO | tp_sound | TP SOUND bot ishga tushdi (bir vaqtda maksimal 4 yuklash)
+2026-12-28 22:28:35,959 | INFO | aiogram.dispatcher | Start polling
+2026-12-28 22:28:36,089 | INFO | aiogram.dispatcher | Run polling for bot @tp_sound_bot id=9296769542 - 'TP SOUND'
+2026-12-28 22:29:51,534 | INFO | aiogram.event | Update id=41623278 is handled. Duration 484 ms by bot id=9296769542
+2026-12-28 22:31:01,639 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - Request timeout error
+2026-12-28 22:31:01,642 | WARNING | aiogram.dispatcher | Sleep for 1.000000 seconds and try again... (tryings = 0, bot id = 9296769542)
+2026-12-28 22:31:02,655 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:02,657 | WARNING | aiogram.dispatcher | Sleep for 1.221307 seconds and try again... (tryings = 1, bot id = 9296769542)
+2026-12-28 22:31:03,884 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:03,886 | WARNING | aiogram.dispatcher | Sleep for 1.557372 seconds and try again... (tryings = 2, bot id = 9296769542)
+2026-12-28 22:31:05,458 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:05,460 | WARNING | aiogram.dispatcher | Sleep for 2.114768 seconds and try again... (tryings = 3, bot id = 9296769542)
+2026-12-28 22:31:07,583 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:07,584 | WARNING | aiogram.dispatcher | Sleep for 2.679770 seconds and try again... (tryings = 4, bot id = 9296769542)
+2026-12-28 22:31:10,282 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:10,284 | WARNING | aiogram.dispatcher | Sleep for 3.448747 seconds and try again... (tryings = 5, bot id = 9296769542)
+2026-12-28 22:31:13,738 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:13,739 | WARNING | aiogram.dispatcher | Sleep for 4.441301 seconds and try again... (tryings = 6, bot id = 9296769542)
+2026-12-28 22:31:18,185 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:18,186 | WARNING | aiogram.dispatcher | Sleep for 4.964181 seconds and try again... (tryings = 7, bot id = 9296769542)
+2026-12-28 22:31:23,173 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:23,175 | WARNING | aiogram.dispatcher | Sleep for 5.029270 seconds and try again... (tryings = 8, bot id = 9296769542)
+2026-12-28 22:31:28,219 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:28,220 | WARNING | aiogram.dispatcher | Sleep for 4.987694 seconds and try again... (tryings = 9, bot id = 9296769542)
+2026-12-28 22:31:33,223 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:33,225 | WARNING | aiogram.dispatcher | Sleep for 4.970328 seconds and try again... (tryings = 10, bot id = 9296769542)
+2026-12-28 22:31:38,200 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:38,202 | WARNING | aiogram.dispatcher | Sleep for 4.995202 seconds and try again... (tryings = 11, bot id = 9296769542)
+2026-12-28 22:31:43,205 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:43,206 | WARNING | aiogram.dispatcher | Sleep for 4.920740 seconds and try again... (tryings = 12, bot id = 9296769542)
+2026-12-28 22:31:48,148 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:48,149 | WARNING | aiogram.dispatcher | Sleep for 5.167550 seconds and try again... (tryings = 13, bot id = 9296769542)
+2026-12-28 22:31:53,327 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:53,329 | WARNING | aiogram.dispatcher | Sleep for 5.034712 seconds and try again... (tryings = 14, bot id = 9296769542)
+2026-12-28 22:31:58,382 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:31:58,384 | WARNING | aiogram.dispatcher | Sleep for 5.128191 seconds and try again... (tryings = 15, bot id = 9296769542)
+2026-12-28 22:32:03,523 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:32:03,524 | WARNING | aiogram.dispatcher | Sleep for 5.057763 seconds and try again... (tryings = 16, bot id = 9296769542)
+2026-12-28 22:32:08,598 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:32:08,599 | WARNING | aiogram.dispatcher | Sleep for 4.984887 seconds and try again... (tryings = 17, bot id = 9296769542)
+2026-12-28 22:32:13,597 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:32:13,599 | WARNING | aiogram.dispatcher | Sleep for 4.960591 seconds and try again... (tryings = 18, bot id = 9296769542)
+2026-12-28 22:32:18,568 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:32:18,569 | WARNING | aiogram.dispatcher | Sleep for 4.946712 seconds and try again... (tryings = 19, bot id = 9296769542)
+2026-12-28 22:32:23,524 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:32:23,525 | WARNING | aiogram.dispatcher | Sleep for 5.069754 seconds and try again... (tryings = 20, bot id = 9296769542)
+2026-12-28 22:32:28,602 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:32:28,603 | WARNING | aiogram.dispatcher | Sleep for 5.050757 seconds and try again... (tryings = 21, bot id = 9296769542)
+2026-12-28 22:32:33,667 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:32:33,668 | WARNING | aiogram.dispatcher | Sleep for 4.980251 seconds and try again... (tryings = 22, bot id = 9296769542)
+2026-12-28 22:32:38,666 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:32:38,668 | WARNING | aiogram.dispatcher | Sleep for 4.911455 seconds and try again... (tryings = 23, bot id = 9296769542)
+2026-12-28 22:32:43,586 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:32:43,587 | WARNING | aiogram.dispatcher | Sleep for 4.957820 seconds and try again... (tryings = 24, bot id = 9296769542)
+2026-12-28 22:32:48,560 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:32:48,562 | WARNING | aiogram.dispatcher | Sleep for 4.829342 seconds and try again... (tryings = 25, bot id = 9296769542)
+2026-12-28 22:32:53,410 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:32:53,412 | WARNING | aiogram.dispatcher | Sleep for 4.942150 seconds and try again... (tryings = 26, bot id = 9296769542)
+2026-12-28 22:32:58,371 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:32:58,372 | WARNING | aiogram.dispatcher | Sleep for 4.954639 seconds and try again... (tryings = 27, bot id = 9296769542)
+2026-12-28 22:33:03,337 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:33:03,338 | WARNING | aiogram.dispatcher | Sleep for 5.009214 seconds and try again... (tryings = 28, bot id = 9296769542)
+2026-12-28 22:33:08,353 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:33:08,354 | WARNING | aiogram.dispatcher | Sleep for 5.017731 seconds and try again... (tryings = 29, bot id = 9296769542)
+2026-12-28 22:33:13,389 | ERROR | aiogram.dispatcher | Failed to fetch updates - TelegramNetworkError: HTTP Client says - ClientConnectorError: Cannot connect to host api.telegram.org:443 ssl:default [Сетевая папка недоступна. За информацией о разрешении проблем в сети обратитесь к справочной системе Windows]
+2026-12-28 22:33:13,389 | WARNING | aiogram.dispatcher | Sleep for 4.900435 seconds and try again... (tryings = 30, bot id = 9296769542)
