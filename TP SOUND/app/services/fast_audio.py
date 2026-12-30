@@ -645,7 +645,8 @@ async def download_fast(
     if not video_id:
         return None
     started = time.monotonic()
-    for use_cookies in (False, True):
+    # Cookies yo'q bo'lsa ikkinchi (cookie'li) urinish bir xil ishni takrorlaydi.
+    for use_cookies in (False, True) if settings.ytdlp_cookies else (False,):
         session = _session(use_cookies)
         try:
             pool = _SourcePool(session, video_id)
@@ -653,7 +654,7 @@ async def download_fast(
                 source = None
                 raw = None
                 # Manba 1 s ichida keladi; uzoq kutish xatoda 30+ s cho'zilishiga olib keladi.
-                waits = (1.0,) + (1.5,) * (4 if not use_cookies else 2)
+                waits = (1.0,) + (1.5,) * 2
                 for wait_seconds in waits:
                     candidate = await pool.next_source(wait_seconds)
                     if candidate is None:

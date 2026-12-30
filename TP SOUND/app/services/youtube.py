@@ -30,6 +30,9 @@ SUPPORTED_RE = re.compile(
 AUDIO_EXTENSIONS = ("mp3",)
 VIDEO_EXTENSIONS = ("mp4",)
 _url_locks: dict[str, asyncio.Lock] = {}
+# Server (datacenter) IP'larida ba'zi clientlar "bot emasligingizni tasdiqlang" deydi.
+# yt-dlp ro'yxatdagi hamma clientlardan format yig'adi: bittasi o'tsa, yuklash ishlaydi.
+YOUTUBE_CLIENTS = ["visionos", "web_embedded", "mweb", "web_music"]
 # Ko'p foydalanuvchi bir vaqtda yuklasa, CPU/RAM/Telegram limiteriga tiqilib qolmasligi uchun.
 _DOWNLOAD_SEM = asyncio.Semaphore(settings.max_concurrent_downloads)
 # Fon oldindan yuklash (prefetch) foydalanuvchi so'rovlariga slot va tarmoqni bosib qo'ymasin.
@@ -136,8 +139,7 @@ async def _run_ytdlp_worker(
             raise YouTubeBlockedError("YouTube video faylni blokladi (403 / bot tekshiruvi)")
         raise RuntimeError(str(payload["error"]))
     info = payload["result"]
-    if kind == "audio":
-        info["file_path"] = Path(info["file_path"])
+    info["file_path"] = Path(info["file_path"])
     return info
 
 
@@ -172,6 +174,15 @@ def extract_url(text: str | None) -> str | None:
     return url if SUPPORTED_RE.search(url) else None
 
 
+def _find_deno() -> str | None:
+    try:
+        import deno
+
+        return deno.find_deno_bin()
+    except (ImportError, FileNotFoundError):
+        return None
+
+
 def _base_opts(
     progress_hook: Callable[[dict[str, Any]], None] | None = None,
     use_cookies: bool = False,
@@ -191,8 +202,11 @@ def _base_opts(
         "cachedir": str(settings.download_dir / ".ytcache"),
     }
     if strict:
-        # Barcha 6 clientni navbatma-navbat sinab 60 s ga cho'zilishining oldini oladi.
-        opts["extractor_args"] = {"youtube": {"player_client": ["android", "ios"]}}
+        opts["extractor_args"] = {"youtube": {"player_client": YOUTUBE_CLIENTS}}
+    deno = _find_deno()
+    if deno:
+        # YouTube web clientlari JavaScript tekshiruvini yechishni talab qiladi.
+        opts["js_runtimes"] = {"deno": {"path": deno}}
     if progress_hook is not None:
         opts["progress_hooks"] = [progress_hook]
     ffmpeg_location = ffmpeg_location_for_ytdlp()
@@ -292,7 +306,7 @@ def _download_audio_sync(
         opts = _base_opts(progress_hook, use_cookies=use_cookies)
         opts.update(
             {
-                "format": "bestaudio[ext=m4a]/bestaudio/best",
+                "format": "bestaudio[ext=m4a]/bestaudio/18/best[height<=480]/best",
                 "outtmpl": outtmpl,
                 "postprocessors": [
                     {
@@ -337,8 +351,10 @@ def _download_video_sync(
         opts.update(
             {
                 "format": (
-                    f"bv*[ext=mp4][height<={limit}]+ba[ext=m4a]/"
-                    f"b[ext=mp4][height<={limit}]/"
+                    # HLS (m3u8) sekin: avval to'g'ridan-to'g'ri (https) formatlar,
+                    # ular bo'lmasa 18 (360p, bitta fayl).
+                    f"bv*[ext=mp4][height<={limit}][protocol=https]+ba[ext=m4a]/"
+                    f"b[ext=mp4][height<={limit}][protocol=https]/18/"
                     f"b[height<={limit}]/b"
                 ),
                 "merge_output_format": "mp4",
@@ -537,7 +553,7 @@ async def _download_audio_locked(
             if cached_now is not None:
                 return cached_now
         result = await _run_ytdlp_worker(
-            "audio", url, directory, progress, timeout=min(20, settings.download_timeout)
+            "audio", url, directory, progress, timeout=min(45, settings.download_timeout)
         )
         path: Path = result["file_path"]
         if path.stat().st_size > settings.max_upload_bytes:
@@ -583,7 +599,7 @@ async def download_video(
                     return fast_result
             result = await _run_ytdlp_worker(
                 "video", url, directory, progress, height=height,
-                timeout=min(22, settings.request_timeout),
+                timeout=min(60, settings.request_timeout),
             )
         path: Path = result["file_path"]
         if path.stat().st_size > settings.max_upload_bytes:

@@ -75,9 +75,9 @@ def _load_config() -> Config:
             value = default
         return max(lo, min(hi, value))
 
-    request_timeout = _int_env("REQUEST_TIMEOUT", 45, 5, 120)
+    request_timeout = _int_env("REQUEST_TIMEOUT", 90, 5, 120)
     search_timeout = _int_env("SEARCH_TIMEOUT", 3, 2, 30)
-    download_timeout = _int_env("DOWNLOAD_TIMEOUT", 45, 3, 120)
+    download_timeout = _int_env("DOWNLOAD_TIMEOUT", 75, 3, 120)
     max_concurrent_downloads = _int_env("MAX_CONCURRENT_DOWNLOADS", 4, 1, 16)
 
     return Config(
