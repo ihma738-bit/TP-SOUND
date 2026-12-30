@@ -162,9 +162,9 @@ DOWNLOAD_DIR=tmp
 MAX_UPLOAD_MB=49
 FFMPEG_LOCATION=
 YTDLP_COOKIES=
-REQUEST_TIMEOUT=45
+REQUEST_TIMEOUT=90
 SEARCH_TIMEOUT=3
-DOWNLOAD_TIMEOUT=45
+DOWNLOAD_TIMEOUT=75
 MAX_CONCURRENT_DOWNLOADS=4
 ```
 
@@ -173,7 +173,7 @@ MAX_CONCURRENT_DOWNLOADS=4
 - `YTDLP_COOKIES` — YouTube/Instagram bloklanishi uchun `cookies.txt` yo'li yoki cookie matni.
 - `REQUEST_TIMEOUT` — umumiy vaqt cheklovi (sekund).
 - `SEARCH_TIMEOUT=3` — qidiruv natijasi **3 soniya** ichida qaytadi (keshdan esa ~0.01 s).
-- `DOWNLOAD_TIMEOUT=45` — yangi MP3/MP4 yuklash limiti; dastlabki 3 natija fon oldida oldindan keshlanadi, shuning uchun tanlangan qo'shiq ko'pincha bir zumda beriladi. Takroriy yuklash keshdan ~0.03 s.
+- `DOWNLOAD_TIMEOUT=75` — yangi MP3/MP4 yuklash limiti; dastlabki 3 natija fon oldida oldindan keshlanadi, shuning uchun tanlangan qo'shiq ko'pincha bir zumda beriladi. Takroriy yuklash keshdan ~0.03 s.
 - `MAX_CONCURRENT_DOWNLOADS=4` — bir vaqtda og'ir yuklashlar soni (qolganlari navbatda kutadi).
 
 ## Tillar: O'zbekcha / English / Русский
@@ -230,7 +230,7 @@ Ilovadan yuborilgan qidiruv, tarix va sevimlilar so'rovlarini bot qabul qilib, j
 ### Nega ba'zan sekin yoki yuklanmaydi?
 
 - **Qidiruv 3 soniya:** YouTube qidiruv sahifasidan bitta tez HTTP so'rov orqali natijalar odatda **1–2 s** ichida keladi (`SEARCH_TIMEOUT=3`). Agar tarmoq juda sekin bo'lsa, 3 s da aniq xabar qaytariladi. Takroriy qidiruv keshdan ~0.01 s.
-- **Tanlangan MP3 tez beriladi:** qidiruv natijasi chiqishi bilan dastlabki **3 ta qo'shiq fon oldida oldindan yuklab keshlanadi**. Foydalanuvchi ularni tanlaganda MP3 keshdan darhol (Telegram yuklash vaqti ~1–2 s) yuboriladi. Birinchi marta butunlay yangi havola (yoki keshga kirmagan 4–10-qo'shiq) YouTube serveriga bog'liq: bunday hollarda `DOWNLOAD_TIMEOUT=45` ichida aniq sabab bilan xabar beriladi, qayta urinib ko'rganda esa keshdan bir zumda chiqadi. Tez yo'l ishlamasa, `yt-dlp` zaxira jarayoni alohida o'chiriladigan processda ishlaydi.
+- **Tanlangan MP3 tez beriladi:** qidiruv natijasi chiqishi bilan dastlabki **3 ta qo'shiq fon oldida oldindan yuklab keshlanadi**. Foydalanuvchi ularni tanlaganda MP3 keshdan darhol (Telegram yuklash vaqti ~1–2 s) yuboriladi. Birinchi marta butunlay yangi havola (yoki keshga kirmagan 4–10-qo'shiq) YouTube serveriga bog'liq: bunday hollarda `DOWNLOAD_TIMEOUT=75` ichida aniq sabab bilan xabar beriladi, qayta urinib ko'rganda esa keshdan bir zumda chiqadi. Tez yo'l ishlamasa, `yt-dlp` zaxira jarayoni alohida o'chiriladigan processda ishlaydi.
 - MP3 ga o'tkazish ffmpeg bilan amalga oshiriladi — katta fayllarda bu bir necha soniya oladi.
 - 49 MB dan katta fayl avtomatik 64 kbps ga siqiladi; bu ham vaqt oladi.
 - Yopiq/yosh cheklangan video va ba'zi Instagram videolari `YTDLP_COOKIES` talab qiladi.
@@ -286,9 +286,9 @@ DB_PATH=/data/bot.db
 DOWNLOAD_DIR=/data/tmp
 CACHE_DIR=/data/cache
 MAX_UPLOAD_MB=49
-REQUEST_TIMEOUT=45
+REQUEST_TIMEOUT=90
 SEARCH_TIMEOUT=3
-DOWNLOAD_TIMEOUT=45
+DOWNLOAD_TIMEOUT=75
 MAX_CONCURRENT_DOWNLOADS=4
 WEBAPP_URL=https://<sizning-service-domainingiz>.railway.app/
 ```
