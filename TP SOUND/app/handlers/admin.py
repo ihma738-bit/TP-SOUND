@@ -1,15 +1,17 @@
 ﻿import asyncio
 import logging
 from datetime import datetime, timezone
+from pathlib import Path
 
 from aiogram import F, Router
+from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.exceptions import (
     TelegramForbiddenError,
     TelegramRetryAfter,
 )
 from aiogram.filters import BaseFilter, Command
 from aiogram.fsm.context import FSMContext
-from aiogram.types import BufferedInputFile, CallbackQuery, Message
+from aiogram.types import BufferedInputFile, CallbackQuery, FSInputFile, Message
 
 from app import database as db
 from app import i18n, keyboards
@@ -17,7 +19,7 @@ from app.config import settings
 from app.middlewares import clear_subscription_cache
 from app.services.excel import build_users_excel
 from app.states import AdminStates
-from app.utils import esc
+from app.utils import cleanup, esc, new_temp_dir
 
 logger = logging.getLogger(__name__)
 
@@ -370,3 +372,154 @@ async def cb_channel_delete(callback: CallbackQuery) -> None:
             reply_markup=keyboards.admin_channels_keyboard(channels, enabled, lang),
         )
 
+
+async def _user_card(user_id: int, lang: str) -> tuple[str, object] | None:
+    user = await db.get_user(user_id)
+    if user is None:
+        return None
+    username = f"@{user['username']}" if user["username"] else "—"
+    status = i18n.t("status_blocked" if user["is_blocked"] else "status_active", lang)
+    last_active = datetime.fromtimestamp(user["last_active"], timezone.utc)
+    joined = datetime.fromtimestamp(user["joined_at"], timezone.utc)
+    lines = [
+        i18n.t("adm_user_card", lang),
+        "",
+        f"{i18n.t('profile_id', lang)}: <code>{user['tg_id']}</code>",
+        f"{i18n.t('profile_name', lang)}: {esc(user['full_name'])}",
+        f"{i18n.t('profile_username', lang)}: {esc(username)}",
+        f"{i18n.t('profile_birth', lang)}: {esc(user['birth_date'] or '—')}",
+        f"{i18n.t('profile_gender', lang)}: {esc(user['gender'] or '—')}",
+        f"{i18n.t('profile_phone', lang)}: {esc(user['phone'] or '—')}",
+        f"{i18n.t('profile_joined', lang)}: {joined:%d.%m.%Y}",
+        f"{i18n.t('profile_last', lang)}: {last_active:%d.%m.%Y %H:%M} (UTC)",
+        f"{i18n.t('profile_downloads', lang)}: <b>{user['downloads']}</b>",
+        f"{i18n.t('profile_status', lang)}: {status}",
+    ]
+    return "\n".join(lines), keyboards.admin_user_card_keyboard(user, lang)
+
+
+@router.callback_query(F.data == "adm:find")
+async def cb_find(callback: CallbackQuery, state: FSMContext) -> None:
+    lang = await _lang(callback.from_user.id)
+    await state.set_state(AdminStates.waiting_user_query)
+    await callback.answer()
+    if callback.message:
+        await callback.message.edit_text(
+            i18n.t("adm_find_title", lang),
+            reply_markup=keyboards.admin_back_keyboard(lang),
+        )
+
+
+async def _leave_on_command(message: Message, state: FSMContext) -> None:
+    """Komanda yoki menyu tugmasi bosilsa, kutish holatidan chiqib ketamiz."""
+    text = message.text or ""
+    if text.startswith("/") or text in i18n.menu_texts():
+        await state.clear()
+        raise SkipHandler
+
+
+@router.message(AdminStates.waiting_user_query)
+async def find_user_receive(message: Message, state: FSMContext) -> None:
+    await _leave_on_command(message, state)
+    lang = await _lang(message.from_user.id)
+    user = await db.find_user(message.text or "")
+    if user is None:
+        await message.answer(
+            i18n.t("adm_user_not_found", lang),
+            reply_markup=keyboards.admin_back_keyboard(lang),
+        )
+        return
+    await state.clear()
+    text, markup = await _user_card(user["tg_id"], lang)
+    await message.answer(text, reply_markup=markup)
+
+
+@router.callback_query(
+    F.data.startswith("adm:uban:") | F.data.startswith("adm:uunban:")
+)
+async def cb_card_toggle_ban(callback: CallbackQuery) -> None:
+    lang = await _lang(callback.from_user.id)
+    _, action, raw_id = callback.data.split(":", 2)
+    unban = action == "uunban"
+    if not await db.set_user_blocked(int(raw_id), not unban):
+        await callback.answer(i18n.t("adm_user_not_found", lang), show_alert=True)
+        return
+    await callback.answer(i18n.t("adm_unbanned" if unban else "adm_banned", lang))
+    card = await _user_card(int(raw_id), lang)
+    if card and callback.message:
+        await callback.message.edit_text(card[0], reply_markup=card[1])
+
+
+@router.callback_query(F.data.startswith("adm:dm:"))
+async def cb_direct_message(callback: CallbackQuery, state: FSMContext) -> None:
+    lang = await _lang(callback.from_user.id)
+    user_id = int(callback.data.rsplit(":", 1)[1])
+    await state.set_state(AdminStates.waiting_direct_message)
+    await state.update_data(dm_user_id=user_id)
+    await callback.answer()
+    if callback.message:
+        await callback.message.edit_text(
+            i18n.t("adm_dm_title", lang, user_id=user_id),
+            reply_markup=keyboards.admin_back_keyboard(lang),
+        )
+
+
+@router.message(AdminStates.waiting_direct_message)
+async def direct_message_send(message: Message, state: FSMContext, bot) -> None:
+    await _leave_on_command(message, state)
+    lang = await _lang(message.from_user.id)
+    user_id = (await state.get_data()).get("dm_user_id")
+    await state.clear()
+    try:
+        await bot.copy_message(user_id, message.chat.id, message.message_id)
+        result = "adm_dm_sent"
+    except Exception:
+        logger.warning("Shaxsiy xabar yuborilmadi: %s", user_id, exc_info=True)
+        result = "adm_dm_failed"
+    await message.answer(
+        i18n.t(result, lang), reply_markup=keyboards.admin_back_keyboard(lang)
+    )
+
+
+@router.callback_query(F.data == "adm:top")
+async def cb_top(callback: CallbackQuery) -> None:
+    lang = await _lang(callback.from_user.id)
+    tracks, users = await asyncio.gather(db.get_top_tracks(), db.get_top_users())
+    empty = i18n.t("adm_top_empty", lang)
+    # Nomlar qisqartiriladi: Telegram xabari 4096 belgidan oshmasligi kerak.
+    track_lines = [
+        f"{index}. {esc(row['title'][:60])} — <b>{row['c']}</b>"
+        for index, row in enumerate(tracks, start=1)
+    ] or [empty]
+    user_lines = [
+        f"{index}. {esc((row['full_name'] or '—')[:40])} "
+        f"(<code>{row['tg_id']}</code>) — <b>{row['downloads']}</b>"
+        for index, row in enumerate(users, start=1)
+    ] or [empty]
+    text = "\n".join(
+        [i18n.t("adm_top_tracks", lang), *track_lines, "",
+         i18n.t("adm_top_users", lang), *user_lines]
+    )
+    await callback.answer()
+    if callback.message:
+        await callback.message.edit_text(
+            text, reply_markup=keyboards.admin_back_keyboard(lang)
+        )
+
+
+@router.callback_query(F.data == "adm:backup")
+async def cb_backup(callback: CallbackQuery) -> None:
+    lang = await _lang(callback.from_user.id)
+    await callback.answer(i18n.t("adm_backup_wait", lang))
+    if not callback.message:
+        return
+    folder: Path = new_temp_dir()
+    try:
+        filename = "tp_sound_backup_{:%Y%m%d_%H%M}.db".format(datetime.now(timezone.utc))
+        target = folder / filename
+        await db.backup_to(target)
+        await callback.message.answer_document(
+            FSInputFile(target), caption=i18n.t("adm_backup_caption", lang)
+        )
+    finally:
+        cleanup(folder)

@@ -171,6 +171,11 @@ def admin_menu_keyboard(lang: str = "uz") -> InlineKeyboardMarkup:
             ],
             [InlineKeyboardButton(text=t("adm_broadcast_btn", lang), callback_data="adm:broadcast")],
             [InlineKeyboardButton(text=t("adm_channels_btn", lang), callback_data="adm:channels")],
+            [
+                InlineKeyboardButton(text=t("adm_find_btn", lang), callback_data="adm:find"),
+                InlineKeyboardButton(text=t("adm_top_btn", lang), callback_data="adm:top"),
+            ],
+            [InlineKeyboardButton(text=t("adm_backup_btn", lang), callback_data="adm:backup")],
         ]
     )
 
@@ -286,6 +291,25 @@ def admin_users_keyboard(users: list[Any], lang: str = "uz") -> InlineKeyboardMa
         [InlineKeyboardButton(text=t("adm_back_btn", lang), callback_data="adm:menu")]
     )
     return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def admin_user_card_keyboard(user: Any, lang: str = "uz") -> InlineKeyboardMarkup:
+    user_id = user["tg_id"]
+    action = "unban" if user["is_blocked"] else "ban"
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="✅ Unban" if user["is_blocked"] else "🚫 Ban",
+                    callback_data=f"adm:u{action}:{user_id}",
+                ),
+                InlineKeyboardButton(
+                    text=t("adm_message_btn", lang), callback_data=f"adm:dm:{user_id}"
+                ),
+            ],
+            [InlineKeyboardButton(text=t("adm_back_btn", lang), callback_data="adm:menu")],
+        ]
+    )
 
 
 def broadcast_confirm_keyboard(lang: str = "uz") -> InlineKeyboardMarkup:

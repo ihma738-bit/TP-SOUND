@@ -209,6 +209,76 @@ TEXTS: dict[str, dict[str, str]] = {
     "adm_send_btn": {"uz": "✅ Yuborish", "en": "✅ Send", "ru": "✅ Отправить"},
     "adm_cancel_btn": {"uz": "❌ Bekor", "en": "❌ Cancel", "ru": "❌ Отмена"},
     "adm_fav_del": {"uz": "🗑 O'chirish", "en": "🗑 Remove", "ru": "🗑 Удалить"},
+    "adm_find_btn": {
+        "uz": "🔍 Qidirish",
+        "en": "🔍 Find user",
+        "ru": "🔍 Найти",
+    },
+    "adm_top_btn": {
+        "uz": "🏆 Top-10",
+        "en": "🏆 Top 10",
+        "ru": "🏆 Топ-10",
+    },
+    "adm_backup_btn": {
+        "uz": "💾 Baza nusxasi",
+        "en": "💾 Database backup",
+        "ru": "💾 Копия базы",
+    },
+    "adm_message_btn": {
+        "uz": "✉️ Xabar yozish",
+        "en": "✉️ Message",
+        "ru": "✉️ Написать",
+    },
+    "adm_find_title": {
+        "uz": "🔍 Foydalanuvchining <b>ID</b> raqami yoki <b>@username</b> ini yuboring.",
+        "en": "🔍 Send the user's <b>ID</b> or <b>@username</b>.",
+        "ru": "🔍 Отправьте <b>ID</b> или <b>@username</b> пользователя.",
+    },
+    "adm_dm_title": {
+        "uz": "✉️ <code>{user_id}</code> ga yuboriladigan xabarni yozing. U darhol yuboriladi.\n\nBekor qilish: /admin",
+        "en": "✉️ Send the message for <code>{user_id}</code>. It is delivered immediately.\n\nCancel: /admin",
+        "ru": "✉️ Отправьте сообщение для <code>{user_id}</code>. Оно уйдёт сразу.\n\nОтмена: /admin",
+    },
+    "adm_dm_sent": {
+        "uz": "✅ Xabar yuborildi.",
+        "en": "✅ Message sent.",
+        "ru": "✅ Сообщение отправлено.",
+    },
+    "adm_dm_failed": {
+        "uz": "❌ Yuborilmadi. Foydalanuvchi botni bloklagan bo'lishi mumkin.",
+        "en": "❌ Not delivered. The user may have blocked the bot.",
+        "ru": "❌ Не доставлено. Возможно, пользователь заблокировал бота.",
+    },
+    "adm_top_tracks": {
+        "uz": "🎵 <b>Eng ko'p yuklangan qo'shiqlar</b>",
+        "en": "🎵 <b>Most downloaded tracks</b>",
+        "ru": "🎵 <b>Самые скачиваемые треки</b>",
+    },
+    "adm_top_users": {
+        "uz": "👑 <b>Eng faol foydalanuvchilar</b>",
+        "en": "👑 <b>Most active users</b>",
+        "ru": "👑 <b>Самые активные пользователи</b>",
+    },
+    "adm_top_empty": {
+        "uz": "Hozircha yuklashlar yo'q.",
+        "en": "No downloads yet.",
+        "ru": "Загрузок пока нет.",
+    },
+    "adm_backup_wait": {
+        "uz": "⏳ Nusxa tayyorlanmoqda...",
+        "en": "⏳ Preparing backup...",
+        "ru": "⏳ Готовлю копию...",
+    },
+    "adm_backup_caption": {
+        "uz": "💾 Ma'lumotlar bazasi nusxasi. Unda shaxsiy ma'lumotlar bor, boshqalarga yubormang.",
+        "en": "💾 Database backup. It contains personal data, do not share it.",
+        "ru": "💾 Копия базы. В ней личные данные, не пересылайте её.",
+    },
+    "adm_user_card": {
+        "uz": "👤 <b>Foydalanuvchi</b>",
+        "en": "👤 <b>User</b>",
+        "ru": "👤 <b>Пользователь</b>",
+    },
     "app_open_btn": {
         "uz": "🚀 TP SOUND ilovasini ochish",
         "en": "🚀 Open TP SOUND App",

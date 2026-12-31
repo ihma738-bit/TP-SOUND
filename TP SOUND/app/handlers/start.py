@@ -159,7 +159,7 @@ async def admin_button(message: Message, state: FSMContext) -> None:
         return
     await state.clear()
     await message.answer(
-        i18n.t("admin_title", lang), reply_markup=keyboards.admin_menu_keyboard()
+        i18n.t("admin_title", lang), reply_markup=keyboards.admin_menu_keyboard(lang)
     )
 
 

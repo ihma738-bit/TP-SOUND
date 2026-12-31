@@ -1,5 +1,6 @@
 ﻿import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import aiosqlite
 
@@ -163,6 +164,52 @@ async def get_all_users() -> list[aiosqlite.Row]:
     async with _connect() as db:
         cursor = await db.execute("SELECT * FROM users ORDER BY joined_at DESC")
         return list(await cursor.fetchall())
+
+
+async def find_user(query: str) -> aiosqlite.Row | None:
+    """Telegram ID yoki @username bo'yicha qidiradi."""
+    query = query.strip().lstrip("@")
+    if not query:
+        return None
+    if query.isascii() and query.isdigit() and len(query) <= 18:
+        return await get_user(int(query))
+    async with _connect() as db:
+        cursor = await db.execute(
+            "SELECT * FROM users WHERE username = ? COLLATE NOCASE "
+            "ORDER BY last_active DESC LIMIT 1",
+            (query,),
+        )
+        return await cursor.fetchone()
+
+
+async def get_top_tracks(limit: int = 10) -> list[aiosqlite.Row]:
+    async with _connect() as db:
+        cursor = await db.execute(
+            """
+            SELECT title, COUNT(*) AS c FROM downloads
+            WHERE title IS NOT NULL AND title != ''
+            GROUP BY title ORDER BY c DESC, title LIMIT ?
+            """,
+            (limit,),
+        )
+        return list(await cursor.fetchall())
+
+
+async def get_top_users(limit: int = 10) -> list[aiosqlite.Row]:
+    async with _connect() as db:
+        cursor = await db.execute(
+            "SELECT * FROM users WHERE downloads > 0 "
+            "ORDER BY downloads DESC, last_active DESC LIMIT ?",
+            (limit,),
+        )
+        return list(await cursor.fetchall())
+
+
+async def backup_to(target: Path) -> None:
+    """Ishlayotgan bazadan izchil nusxa oladi (WAL dagi yozuvlar bilan)."""
+    async with _connect() as db:
+        async with aiosqlite.connect(target) as copy:
+            await db.backup(copy)
 
 
 async def update_profile(
