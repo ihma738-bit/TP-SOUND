@@ -61,6 +61,19 @@ CREATE TABLE IF NOT EXISTS favorites (
     created_at INTEGER NOT NULL,
     UNIQUE(user_id, url)
 );
+
+CREATE TABLE IF NOT EXISTS quizzes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question TEXT NOT NULL,
+    options TEXT NOT NULL,
+    correct INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS gate_state (
+    user_id INTEGER PRIMARY KEY,
+    since_quiz INTEGER NOT NULL DEFAULT 0,
+    since_ad INTEGER NOT NULL DEFAULT 0
+);
 """
 
 
@@ -334,3 +347,68 @@ async def set_setting(key: str, value: str) -> None:
         )
         await db.commit()
 
+
+
+async def count_user_downloads_since(user_id: int, since: int) -> int:
+    async with _connect() as db:
+        cursor = await db.execute(
+            "SELECT COUNT(*) AS c FROM downloads WHERE user_id = ? AND created_at >= ?",
+            (user_id, since),
+        )
+        row = await cursor.fetchone()
+        return int(row["c"])
+
+
+async def get_quizzes() -> list[aiosqlite.Row]:
+    async with _connect() as db:
+        cursor = await db.execute("SELECT * FROM quizzes ORDER BY id")
+        return list(await cursor.fetchall())
+
+
+async def add_quiz(question: str, options: str, correct: int) -> None:
+    async with _connect() as db:
+        await db.execute(
+            "INSERT INTO quizzes (question, options, correct) VALUES (?, ?, ?)",
+            (question, options, correct),
+        )
+        await db.commit()
+
+
+async def remove_quiz(quiz_id: int) -> None:
+    async with _connect() as db:
+        await db.execute("DELETE FROM quizzes WHERE id = ?", (quiz_id,))
+        await db.commit()
+
+
+async def get_gate_state(user_id: int) -> tuple[int, int]:
+    async with _connect() as db:
+        cursor = await db.execute(
+            "SELECT since_quiz, since_ad FROM gate_state WHERE user_id = ?", (user_id,)
+        )
+        row = await cursor.fetchone()
+        return (row["since_quiz"], row["since_ad"]) if row else (0, 0)
+
+
+async def set_gate_state(user_id: int, since_quiz: int, since_ad: int) -> None:
+    async with _connect() as db:
+        await db.execute(
+            """
+            INSERT INTO gate_state (user_id, since_quiz, since_ad) VALUES (?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET
+                since_quiz = excluded.since_quiz, since_ad = excluded.since_ad
+            """,
+            (user_id, since_quiz, since_ad),
+        )
+        await db.commit()
+
+
+async def increment_setting(key: str) -> None:
+    async with _connect() as db:
+        await db.execute(
+            """
+            INSERT INTO settings (key, value) VALUES (?, '1')
+            ON CONFLICT(key) DO UPDATE SET value = CAST(value AS INTEGER) + 1
+            """,
+            (key,),
+        )
+        await db.commit()

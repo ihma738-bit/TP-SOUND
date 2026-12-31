@@ -39,7 +39,13 @@ def webapp_keyboard(lang: str = "uz") -> InlineKeyboardMarkup | None:
     )
 
 
-def subscription_keyboard(channels: list[Any], lang: str = "uz") -> InlineKeyboardMarkup:
+def url_rows(buttons: list[list[list[str]]]) -> list[list[InlineKeyboardButton]]:
+    return [[InlineKeyboardButton(text=text, url=url) for text, url in row] for row in buttons]
+
+
+def subscription_keyboard(
+    channels: list[Any], lang: str = "uz", extra: list | None = None
+) -> InlineKeyboardMarkup:
     rows: list[list[InlineKeyboardButton]] = []
     for channel in channels:
         link = channel_link(channel["chat_id"], channel["invite_link"])
@@ -47,6 +53,7 @@ def subscription_keyboard(channels: list[Any], lang: str = "uz") -> InlineKeyboa
             continue
         title = channel["title"] or channel["chat_id"]
         rows.append([InlineKeyboardButton(text=f"📡 {title}", url=link)])
+    rows.extend(url_rows(extra or []))
     rows.append(
         [InlineKeyboardButton(text=t("sub_check", lang), callback_data="sub:check")]
     )
@@ -170,7 +177,7 @@ def admin_menu_keyboard(lang: str = "uz") -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text=t("adm_users_btn", lang), callback_data="adm:users"),
             ],
             [InlineKeyboardButton(text=t("adm_broadcast_btn", lang), callback_data="adm:broadcast")],
-            [InlineKeyboardButton(text=t("adm_channels_btn", lang), callback_data="adm:channels")],
+            [InlineKeyboardButton(text=t("adm_dash_btn", lang), callback_data="adm:dash")],
         ]
     )
 
@@ -219,7 +226,7 @@ def admin_channels_keyboard(
         [InlineKeyboardButton(text=t("adm_add_channel_btn", lang), callback_data="adm:chadd")]
     )
     rows.append(
-        [InlineKeyboardButton(text=t("adm_back_btn", lang), callback_data="adm:menu")]
+        [InlineKeyboardButton(text=t("adm_back_btn", lang), callback_data="dash:open:sub")]
     )
     return InlineKeyboardMarkup(inline_keyboard=rows)
 

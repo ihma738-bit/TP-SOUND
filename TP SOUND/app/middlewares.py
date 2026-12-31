@@ -7,7 +7,7 @@ from aiogram.enums import ChatMemberStatus
 from aiogram.types import CallbackQuery, Message, TelegramObject
 
 from app import database as db
-from app import i18n, keyboards
+from app import gates, i18n, keyboards
 from app.config import settings
 from app.utils import esc
 
@@ -84,6 +84,19 @@ async def is_user_subscribed(bot: Bot, user_id: int, channels: list[Any]) -> boo
     return True
 
 
+async def _subscription_prompt(channels: list[Any], lang: str) -> dict[str, Any]:
+    text = _subscription_text(channels, lang)
+    custom = await db.get_setting("sub_text", "")
+    if custom:
+        text += "\n\n" + custom
+    return {
+        "text": text,
+        "reply_markup": keyboards.subscription_keyboard(
+            channels, lang, await gates.get_buttons("sub")
+        ),
+    }
+
+
 def _subscription_text(channels: list[Any], lang: str = "uz") -> str:
     names = "\n".join(
         f"• {esc(channel['title'] or channel['chat_id'])}" for channel in channels
@@ -142,15 +155,9 @@ class ForceSubMiddleware(BaseMiddleware):
         if isinstance(event, CallbackQuery):
             await event.answer(i18n.t("sub_need_first", lang), show_alert=True)
             if event.message:
-                await event.message.answer(
-                    _subscription_text(channels, lang),
-                    reply_markup=keyboards.subscription_keyboard(channels, lang),
-                )
+                await event.message.answer(**await _subscription_prompt(channels, lang))
         elif isinstance(event, Message):
-            await event.answer(
-                _subscription_text(channels, lang),
-                reply_markup=keyboards.subscription_keyboard(channels, lang),
-            )
+            await event.answer(**await _subscription_prompt(channels, lang))
         return None
 
 
