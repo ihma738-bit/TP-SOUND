@@ -107,6 +107,7 @@ Telegram bot: musiqa qidirish (matn, YouTube/Instagram havolasi, ovozli xabar), 
   - 👥 Foydalanuvchilar ro'yxati va **Ban / Unban** tugmalari (bloklangan foydalanuvchi botdan foydalan olmaydi va broadcast olmaydi).
   - 📢 Xabar yuborish: matn, rasm, video, audio, GIF, hujjat — barcha foydalanuvchilarga.
   - 📡 Majburiy obuna: kanal qo'shish/o'chirish va yoqish/o'chirish. Foydalanuvchi barcha kanallarga obuna bo'lmaguncha bot ishlamaydi.
+  - 🎛 Dashboard: majburiy obuna (qo'shimcha matn), viktorina, reklama va kunlik yuklash cheklovi; xabarlar ostiga havolali tugmalar qo'shiladi.
 - **Himoya:** flood cheklovi, HTML escape, fayl hajmi nazorati, xatolarni logga yozish.
 
 ## Talablar

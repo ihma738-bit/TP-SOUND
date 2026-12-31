@@ -9,9 +9,9 @@ from aiogram.enums import ParseMode
 from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.types import BotCommandScopeChat, ErrorEvent
 
-from app import cache, commands, database, i18n
+from app import cache, commands, database, gates, i18n
 from app.config import settings
-from app.handlers import admin, search, start
+from app.handlers import admin, dashboard, search, start
 from app.middlewares import ForceSubMiddleware, ThrottlingMiddleware
 from app.services import shazam
 from app.utils import cleanup_old_temp, get_ffmpeg_path
@@ -136,7 +136,13 @@ async def main() -> None:
     dp.message.outer_middleware(force_sub)
     dp.callback_query.outer_middleware(force_sub)
 
+    gate = gates.GateMiddleware()
+    dp.message.outer_middleware(gate)
+    dp.callback_query.outer_middleware(gate)
+
     dp.include_router(admin.router)
+    dp.include_router(dashboard.router)
+    dp.include_router(gates.router)
     dp.include_router(start.router)
     dp.include_router(search.router)
 
