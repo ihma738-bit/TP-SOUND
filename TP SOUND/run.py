@@ -13,7 +13,7 @@ from app import cache, commands, database, gates, i18n
 from app.config import settings
 from app.handlers import admin, dashboard, search, start
 from app.middlewares import ForceSubMiddleware, ThrottlingMiddleware
-from app.services import shazam
+from app.services import shazam, youtube_access
 from app.utils import cleanup_old_temp, get_ffmpeg_path
 from app.webapp_server import start_webapp_server
 
@@ -58,6 +58,12 @@ async def set_commands(bot: Bot) -> None:
             )
         except Exception:
             logger.warning("Admin %s uchun komandalar o'rnatilmadi", admin_id)
+
+
+async def _alert_blocked(bot: Bot) -> None:
+    for admin_id in settings.admin_ids:
+        lang = await database.get_user_lang(admin_id)
+        await bot.send_message(admin_id, i18n.t("yt_alert", lang))
 
 
 async def _periodic_cleanup() -> None:
@@ -128,6 +134,8 @@ async def main() -> None:
         default=DefaultBotProperties(parse_mode=ParseMode.HTML),
     )
     dp = Dispatcher(storage=MemoryStorage())
+
+    youtube_access.on_blocked = lambda: _alert_blocked(bot)
 
     throttling = ThrottlingMiddleware()
     force_sub = ForceSubMiddleware(bot)

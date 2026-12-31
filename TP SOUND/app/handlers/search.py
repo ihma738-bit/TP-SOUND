@@ -1,6 +1,7 @@
 ﻿import asyncio
 import json
 import logging
+import os
 import time
 
 from aiogram import F, Router
@@ -28,7 +29,9 @@ router = Router()
 
 SEARCH_LIMIT = 12
 PAGE_SIZE = 10
-PREFETCH_COUNT = 3
+# Har qidiruvda oldindan yuklash YouTube so'rovlarini ko'paytirib, IP bloklanishiga
+# olib keladi. Kerak bo'lsa PREFETCH_COUNT o'zgaruvchisi bilan yoqiladi.
+PREFETCH_COUNT = int(os.getenv("PREFETCH_COUNT", "0") or 0)
 _PREFETCH: dict[str, asyncio.Task] = {}
 _PREFETCH_SEM = asyncio.Semaphore(2)
 

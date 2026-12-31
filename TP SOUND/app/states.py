@@ -6,6 +6,7 @@ class AdminStates(StatesGroup):
     confirm_broadcast = State()
     waiting_channel = State()
     waiting_gate_input = State()
+    waiting_cookies = State()
 
 
 class ProfileStates(StatesGroup):
