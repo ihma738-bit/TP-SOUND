@@ -16,7 +16,7 @@ import yt_dlp
 
 from app import cache, i18n
 from app.config import BASE_DIR, settings
-from app.services import fast_audio
+from app.services import fast_audio, youtube_access
 from app.utils import ffmpeg_location_for_ytdlp, find_file, tag_mp3
 
 logger = logging.getLogger(__name__)
@@ -125,6 +125,7 @@ async def _run_ytdlp_worker(
         proc.kill()
         await proc.wait()
         logger.warning("yt-dlp %s worker %s s dan oshdi, o'chirildi", kind, timeout)
+        await youtube_access.report_blocked()
         raise YouTubeBlockedError(
             "YouTube yuklash juda sekinlashdi yoki bot tekshiruvidan o'tmayapti"
         ) from exc
@@ -136,6 +137,7 @@ async def _run_ytdlp_worker(
         if stderr_text:
             logger.debug("yt-dlp worker stderr: %s", stderr_text)
         if payload.get("blocked"):
+            await youtube_access.report_blocked()
             raise YouTubeBlockedError("YouTube video faylni blokladi (403 / bot tekshiruvi)")
         raise RuntimeError(str(payload["error"]))
     info = payload["result"]
@@ -201,8 +203,12 @@ def _base_opts(
         "restrictfilenames": False,
         "cachedir": str(settings.download_dir / ".ytcache"),
     }
-    if strict:
+    # Cookies bilan yt-dlp o'z standart clientlarini tanlaydi: ro'yxatdagilarning
+    # ba'zilari cookie qabul qilmaydi.
+    if strict and not use_cookies:
         opts["extractor_args"] = {"youtube": {"player_client": YOUTUBE_CLIENTS}}
+    if youtube_access.proxy():
+        opts["proxy"] = youtube_access.proxy()
     deno = _find_deno()
     if deno:
         # YouTube web clientlari JavaScript tekshiruvini yechishni talab qiladi.
@@ -212,8 +218,6 @@ def _base_opts(
     ffmpeg_location = ffmpeg_location_for_ytdlp()
     if ffmpeg_location:
         opts["ffmpeg_location"] = ffmpeg_location
-    if use_cookies and settings.ytdlp_cookies:
-        opts["cookiefile"] = settings.ytdlp_cookies
     return opts
 
 
@@ -233,13 +237,17 @@ def _extract_with_retry(
         with yt_dlp.YoutubeDL(make_opts(False)) as ydl:
             return ydl.extract_info(url, download=True)
     except Exception as first_exc:
-        if not settings.ytdlp_cookies or not _needs_cookie_retry(first_exc):
+        if not youtube_access.cookies_path() or not _needs_cookie_retry(first_exc):
             raise
         logger.info("yt-dlp cookiesiz bloklandi, cookies bilan qayta uriniladi")
         try:
-            with yt_dlp.YoutubeDL(make_opts(True)) as ydl:
-                return ydl.extract_info(url, download=True)
-        except Exception:
+            with youtube_access.cookie_copy() as cookie_file:
+                opts = make_opts(True)
+                opts["cookiefile"] = cookie_file
+                with yt_dlp.YoutubeDL(opts) as ydl:
+                    return ydl.extract_info(url, download=True)
+        except Exception as cookie_exc:
+            logger.warning("Cookies bilan ham yuklanmadi: %s", cookie_exc)
             raise first_exc
 
 
@@ -415,7 +423,9 @@ async def _html_search(query: str, limit: int) -> list[dict[str, Any]]:
     url = f"https://www.youtube.com/results?search_query={quote(query)}&hl=en"
     timeout = aiohttp.ClientTimeout(total=max(2, settings.search_timeout))
     connector = aiohttp.TCPConnector(family=socket.AF_INET)
-    async with aiohttp.ClientSession(timeout=timeout, connector=connector) as session:
+    async with aiohttp.ClientSession(
+        timeout=timeout, connector=connector, proxy=youtube_access.proxy()
+    ) as session:
         async with session.get(
             url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
         ) as response:

@@ -21,6 +21,7 @@ from yarl import URL
 
 from app import cache
 from app.config import settings
+from app.services import youtube_access
 from app.utils import (
     compress_audio,
     convert_to_mp3,
@@ -77,7 +78,7 @@ _invidious_hosts_loaded = 0.0
 def _youtube_cookie_jar() -> aiohttp.CookieJar:
     """YTDLP_COOKIES faylidagi YouTube cookielarini player API so'rovlariga qo'shadi."""
     jar = aiohttp.CookieJar(unsafe=True)
-    path = settings.ytdlp_cookies
+    path = youtube_access.cookies_path()
     if not path or not Path(path).is_file():
         return jar
     try:
@@ -467,9 +468,9 @@ def _session(cookies: bool = False) -> aiohttp.ClientSession:
         limit=16, ttl_dns_cache=300, family=socket.AF_INET
     )
     kwargs: dict[str, Any] = {"connector": connector}
-    if cookies and settings.ytdlp_cookies:
+    if cookies and youtube_access.cookies_path():
         kwargs["cookie_jar"] = _youtube_cookie_jar()
-    return aiohttp.ClientSession(**kwargs)
+    return aiohttp.ClientSession(proxy=youtube_access.proxy(), **kwargs)
 
 
 class _SourcePool:
@@ -646,7 +647,7 @@ async def download_fast(
         return None
     started = time.monotonic()
     # Cookies yo'q bo'lsa ikkinchi (cookie'li) urinish bir xil ishni takrorlaydi.
-    for use_cookies in (False, True) if settings.ytdlp_cookies else (False,):
+    for use_cookies in (False, True) if youtube_access.cookies_path() else (False,):
         session = _session(use_cookies)
         try:
             pool = _SourcePool(session, video_id)

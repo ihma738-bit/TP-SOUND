@@ -1,6 +1,7 @@
 """Admin Dashboard: majburiy obuna, viktorina, reklama va kunlik cheklov."""
 
 import json
+from datetime import datetime, timedelta, timezone
 
 from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
@@ -10,6 +11,7 @@ from app import database as db
 from app import gates, i18n, keyboards
 from app.handlers.admin import IsAdmin
 from app.middlewares import clear_subscription_cache
+from app.services import youtube_access
 from app.states import AdminStates
 from app.utils import esc
 
@@ -36,6 +38,7 @@ async def main_view(lang: str) -> dict:
     for section in SECTIONS:
         mark = "🟢" if await _enabled(section) else "🔴"
         rows.append([_button(f"{mark} {i18n.t(f'dash_{section}', lang)}", f"dash:open:{section}")])
+    rows.append([_button(i18n.t("dash_youtube", lang), "dash:yt")])
     rows.append([_button(i18n.t("adm_back_btn", lang), "adm:menu")])
     return {
         "text": i18n.t("dash_title", lang),
@@ -92,6 +95,70 @@ async def section_view(section: str, lang: str) -> dict:
         rows.append([_button(i18n.t("dash_preview", lang), f"dash:preview:{section}")])
     rows.append([_button(i18n.t("adm_back_btn", lang), "adm:dash")])
     return {"text": text, "reply_markup": InlineKeyboardMarkup(inline_keyboard=rows)}
+
+
+def youtube_view(lang: str) -> dict:
+    cookies = youtube_access.cookies_path()
+    blocked = "—"
+    if youtube_access.last_blocked:
+        tashkent = timezone(timedelta(hours=5))
+        blocked = datetime.fromtimestamp(youtube_access.last_blocked, tashkent).strftime(
+            "%d.%m %H:%M"
+        )
+    rows = [[_button(i18n.t("yt_upload_btn", lang), "dash:ytup")]]
+    if youtube_access.UPLOADED.is_file():
+        rows.append([_button(i18n.t("yt_delete_btn", lang), "dash:ytdel")])
+    rows.append([_button(i18n.t("adm_back_btn", lang), "adm:dash")])
+    text = i18n.t(
+        "yt_info", lang,
+        cookies="✅" if cookies else "—",
+        proxy="✅" if youtube_access.proxy() else "—",
+        blocked=blocked,
+    )
+    return {"text": text, "reply_markup": InlineKeyboardMarkup(inline_keyboard=rows)}
+
+
+@router.callback_query(F.data.in_({"dash:yt", "dash:ytdel"}))
+async def cb_youtube(callback: CallbackQuery, state: FSMContext) -> None:
+    await state.clear()
+    if callback.data == "dash:ytdel":
+        youtube_access.UPLOADED.unlink(missing_ok=True)
+    await callback.answer()
+    lang = await db.get_user_lang(callback.from_user.id)
+    await callback.message.edit_text(**youtube_view(lang))
+
+
+@router.callback_query(F.data == "dash:ytup")
+async def cb_youtube_upload(callback: CallbackQuery, state: FSMContext) -> None:
+    lang = await db.get_user_lang(callback.from_user.id)
+    await state.set_state(AdminStates.waiting_cookies)
+    await callback.answer()
+    await callback.message.edit_text(
+        i18n.t("yt_ask", lang),
+        reply_markup=InlineKeyboardMarkup(
+            inline_keyboard=[[_button(i18n.t("adm_back_btn", lang), "dash:yt")]]
+        ),
+    )
+
+
+@router.message(AdminStates.waiting_cookies, F.document)
+async def receive_cookies(message: Message, state: FSMContext, bot) -> None:
+    lang = await db.get_user_lang(message.from_user.id)
+    ok = False
+    if (message.document.file_size or 0) <= 1024 * 1024:
+        content = await bot.download(message.document.file_id)
+        ok = youtube_access.save_cookies(content.read())
+    # Cookies — akkaunt kaliti: chatda qoldirmaymiz.
+    try:
+        await message.delete()
+    except Exception:
+        pass
+    if not ok:
+        await message.answer(i18n.t("yt_bad_file", lang))
+        return
+    await state.clear()
+    await message.answer(i18n.t("dash_saved", lang))
+    await message.answer(**youtube_view(lang))
 
 
 @router.callback_query(F.data == "adm:dash")

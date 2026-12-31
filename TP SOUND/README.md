@@ -108,6 +108,7 @@ Telegram bot: musiqa qidirish (matn, YouTube/Instagram havolasi, ovozli xabar), 
   - 📢 Xabar yuborish: matn, rasm, video, audio, GIF, hujjat — barcha foydalanuvchilarga.
   - 📡 Majburiy obuna: kanal qo'shish/o'chirish va yoqish/o'chirish. Foydalanuvchi barcha kanallarga obuna bo'lmaguncha bot ishlamaydi.
   - 🎛 Dashboard: majburiy obuna (qo'shimcha matn), viktorina, reklama va kunlik yuklash cheklovi; xabarlar ostiga havolali tugmalar qo'shiladi.
+  - 🍪 Dashboard → YouTube: cookies.txt yuklash va blok haqida adminga xabar. Ixtiyoriy `YTDLP_PROXY=http://user:pass@host:port` — YouTube server IP'sini bloklaganda. `PREFETCH_COUNT` (standart 0) — qidiruv natijalarini oldindan yuklash.
 - **Himoya:** flood cheklovi, HTML escape, fayl hajmi nazorati, xatolarni logga yozish.
 
 ## Talablar
